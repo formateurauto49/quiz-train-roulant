@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz – Liaison au Sol | BTS MVVP</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2563EB; --blue-light: #EFF6FF; --blue-mid: #BFDBFE;
+    --green: #16A34A; --green-light: #F0FDF4; --green-mid: #BBF7D0;
+    --red: #DC2626; --red-light: #FEF2F2; --red-mid: #FECACA;
+    --orange: #EA580C; --orange-light: #FFF7ED;
+    --purple: #7C3AED; --purple-light: #F5F3FF;
+    --gray-50: #F8FAFC; --gray-100: #F1F5F9; --gray-200: #E2E8F0;
+    --gray-400: #94A3B8; --gray-600: #475569; --gray-800: #1E293B; --gray-900: #0F172A;
+    --radius: 14px; --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: linear-gradient(135deg, #EFF6FF 0%, #F5F3FF 50%, #FFF7ED 100%); color: var(--gray-800); min-height: 100vh; padding: 1rem; }
+  .container { max-width: 640px; margin: 0 auto; padding-bottom: 3rem; }
+  .header { text-align: center; padding: 2rem 0 1.5rem; }
+  .header .badge { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #2563EB, #7C3AED); color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 16px; border-radius: 99px; margin-bottom: 1rem; }
+  .header h1 { font-size: 26px; font-weight: 600; color: var(--gray-900); line-height: 1.3; margin-bottom: 0.4rem; }
+  .header p { font-size: 14px; color: var(--gray-600); }
+  .card { background: #fff; border-radius: var(--radius); border: 1.5px solid var(--gray-200); padding: 1.75rem; margin-bottom: 1rem; box-shadow: 0 2px 12px rgba(37,99,235,0.07); }
+  .card label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-600); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .card input[type="text"], .card input[type="password"] { width: 100%; padding: 12px 14px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 16px; color: var(--gray-800); outline: none; transition: border-color 0.2s; }
+  .card input:focus { border-color: var(--blue); }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 1.25rem; }
+  .info-item { background: linear-gradient(135deg, #EFF6FF, #F5F3FF); border-radius: var(--radius-sm); padding: 12px 14px; border: 1px solid var(--blue-mid); }
+  .info-item .val { font-size: 20px; font-weight: 600; color: var(--blue); }
+  .info-item .lbl { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+  .ref-block { background: #fff; border-radius: var(--radius); border: 1.5px solid var(--gray-200); padding: 1.25rem 1.5rem; margin-bottom: 1rem; box-shadow: 0 2px 12px rgba(37,99,235,0.07); }
+  .ref-block .ref-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--purple); margin-bottom: 1rem; display: flex; align-items: center; gap: 6px; }
+  .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+  .ref-comp { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; background: var(--purple-light); border-radius: var(--radius-sm); border: 1px solid #DDD6FE; }
+  .ref-comp .code { font-size: 12px; font-weight: 700; color: var(--purple); font-family: 'DM Mono', monospace; flex-shrink: 0; margin-top: 1px; }
+  .ref-comp .label { font-size: 12px; color: #4C1D95; line-height: 1.4; }
+  .ref-savoirs { border-top: 1px solid var(--gray-200); padding-top: 10px; margin-top: 4px; }
+  .ref-savoirs .stitle { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--orange); margin-bottom: 6px; }
+  .savoir-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 10px; background: var(--orange-light); border-radius: var(--radius-sm); border: 1px solid #FED7AA; margin-bottom: 6px; }
+  .savoir-item .scode { font-size: 12px; font-weight: 700; color: var(--orange); font-family: 'DM Mono', monospace; flex-shrink: 0; }
+  .savoir-item .slabel { font-size: 12px; color: #7C2D12; line-height: 1.4; }
+  .btn { display: block; width: 100%; padding: 14px; border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; text-align: center; }
+  .btn-primary { background: linear-gradient(135deg, #2563EB, #7C3AED); color: #fff; }
+  .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
+  .btn-primary:disabled { background: var(--gray-200); color: var(--gray-400); cursor: not-allowed; transform: none; }
+  .btn-outline { background: transparent; color: var(--blue); border: 1.5px solid var(--blue); margin-top: 10px; }
+  .btn-outline:hover { background: var(--blue-light); }
+  .progress-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; color: var(--gray-600); font-weight: 500; }
+  .progress-track { height: 7px; background: var(--gray-200); border-radius: 99px; margin-bottom: 1.25rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #2563EB, #7C3AED); border-radius: 99px; transition: width 0.4s ease; }
+  .timer-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 1rem; }
+  .timer-circle { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; font-family: 'DM Mono', monospace; border: 3px solid var(--blue); color: var(--blue); background: var(--blue-light); transition: all 0.5s; }
+  .timer-circle.warning { border-color: var(--orange); color: var(--orange); background: var(--orange-light); }
+  .timer-circle.danger { border-color: var(--red); color: var(--red); background: var(--red-light); animation: pulse 0.5s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  .theme-tag { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 12px; border-radius: 99px; margin-bottom: 1rem; }
+  .theme-A { background: #EFF6FF; color: #1D4ED8; }
+  .theme-B { background: #F5F3FF; color: #5B21B6; }
+  .theme-C { background: #FFF7ED; color: #C2410C; }
+  .theme-D { background: #F0FDF4; color: #15803D; }
+  .theme-E { background: #FEF2F2; color: #B91C1C; }
+  .question { font-size: 17px; font-weight: 500; color: var(--gray-900); line-height: 1.55; margin-bottom: 1.25rem; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 13px 15px; border-radius: var(--radius-sm); border: 1.5px solid var(--gray-200); background: #fff; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--gray-800); text-align: left; transition: border-color 0.15s, background 0.15s, transform 0.1s; width: 100%; }
+  .opt:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-light); transform: translateX(3px); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--green); background: var(--green-light); color: #14532D; }
+  .opt.wrong { border-color: var(--red); background: var(--red-light); color: #7F1D1D; }
+  .opt-letter { width: 34px; height: 34px; border-radius: 50%; background: var(--gray-100); color: var(--gray-600); font-size: 13px; font-weight: 600; font-family: 'DM Mono', monospace; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .opt.correct .opt-letter { background: var(--green); color: #fff; }
+  .opt.wrong .opt-letter { background: var(--red); color: #fff; }
+  .feedback { margin-top: 1rem; border-radius: var(--radius-sm); padding: 14px 16px; display: none; font-size: 14px; line-height: 1.6; }
+  .feedback.correct { background: var(--green-light); border: 1.5px solid var(--green-mid); color: #14532D; }
+  .feedback.wrong { background: var(--red-light); border: 1.5px solid var(--red-mid); color: #7F1D1D; }
+  .feedback strong { display: block; font-size: 15px; margin-bottom: 4px; }
+  .next-btn { margin-top: 1rem; display: none; }
+  .result-hero { text-align: center; padding: 2rem 1rem 1.5rem; }
+  .result-hero .icon { font-size: 52px; margin-bottom: 0.75rem; }
+  .result-hero h2 { font-size: 24px; font-weight: 600; color: var(--gray-900); margin-bottom: 0.5rem; }
+  .score-display { font-size: 60px; font-weight: 600; font-family: 'DM Mono', monospace; background: linear-gradient(135deg, #2563EB, #7C3AED); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0.5rem 0; }
+  .mention { display: inline-block; padding: 6px 20px; border-radius: 99px; font-size: 13px; font-weight: 600; margin-bottom: 1.5rem; }
+  .mention.excellent { background: var(--green-light); color: var(--green); }
+  .mention.bien { background: var(--blue-light); color: var(--blue); }
+  .mention.passable { background: var(--orange-light); color: var(--orange); }
+  .mention.insuffisant { background: var(--red-light); color: var(--red); }
+  .recap-list { display: flex; flex-direction: column; gap: 8px; margin-top: 0.5rem; }
+  .recap-item { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--gray-600); line-height: 1.5; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--gray-50); border: 1px solid var(--gray-200); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .dot.ok { background: var(--green); }
+  .dot.ko { background: var(--red); }
+  .sending-msg { text-align: center; font-size: 13px; color: var(--gray-400); padding: 0.75rem; }
+  .erreur-item { border-radius: var(--radius-sm); border: 1.5px solid var(--red-mid); background: var(--red-light); padding: 14px 16px; margin-bottom: 12px; }
+  .erreur-item .erreur-theme { font-size: 11px; font-weight: 600; color: var(--red); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .erreur-item .erreur-q { font-size: 14px; font-weight: 600; color: var(--gray-900); margin-bottom: 8px; line-height: 1.4; }
+  .erreur-item .erreur-bonne { font-size: 13px; color: var(--green); font-weight: 600; margin-bottom: 6px; }
+  .erreur-item .erreur-expl { font-size: 13px; color: var(--gray-600); line-height: 1.6; border-top: 1px solid var(--red-mid); padding-top: 8px; margin-top: 4px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  @media (max-width: 480px) {
+    .question { font-size: 15px; } .opt { font-size: 14px; padding: 11px 12px; }
+    .score-display { font-size: 44px; } .info-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="badge">🚗 BTS MVVP – Liaison au Sol</div>
+    <h1>Quiz Formatif</h1>
+    <p>Correction immédiate · 30 secondes par question</p>
+  </div>
+
+  <div id="screen-accueil" class="screen active">
+    <div class="ref-block">
+      <div class="ref-title">📋 Compétences du référentiel BTS MV mobilisées</div>
+      <div class="ref-grid">
+        <div class="ref-comp"><span class="code">C1.1</span><span class="label">Décrire le fonctionnement du système</span></div>
+        <div class="ref-comp"><span class="code">C1.2</span><span class="label">Identifier les grandeurs d'entrée/sortie</span></div>
+        <div class="ref-comp"><span class="code">C1.3</span><span class="label">Caractériser les performances du système</span></div>
+        <div class="ref-comp"><span class="code">C2.1</span><span class="label">Valider le dysfonctionnement</span></div>
+        <div class="ref-comp"><span class="code">C2.2</span><span class="label">Émettre des hypothèses liées aux symptômes</span></div>
+        <div class="ref-comp"><span class="code">C2.3</span><span class="label">Effectuer des mesures et des essais</span></div>
+        <div class="ref-comp"><span class="code">C2.4</span><span class="label">Déterminer les éléments défaillants</span></div>
+        <div class="ref-comp"><span class="code">C3.2</span><span class="label">Remettre en conformité, régler, paramétrer</span></div>
+      </div>
+      <div class="ref-savoirs">
+        <div class="stitle">Savoirs associés</div>
+        <div class="savoir-item"><span class="scode">S3.1</span><span class="slabel">Pneumatiques – géométrie des trains roulants – angles caractéristiques – usures</span></div>
+        <div class="savoir-item"><span class="scode">S3.2</span><span class="slabel">Suspension, amortissement – système 4CL VAG – capteurs d'assiette</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <label for="prenom">Ton prénom et nom</label>
+      <input type="text" id="prenom" placeholder="Ex : Lucas Martin" oninput="checkStart()" />
+      <label for="mdp" style="margin-top:1rem">Code d'accès</label>
+      <input type="password" id="mdp" placeholder="Code fourni par le formateur" oninput="checkStart()" />
+      <div id="mdp-error" style="color:#DC2626;font-size:13px;margin-top:6px;display:none">❌ Code incorrect</div>
+      <div class="info-grid">
+        <div class="info-item"><div class="val">46</div><div class="lbl">Questions</div></div>
+        <div class="info-item"><div class="val">30s</div><div class="lbl">Par question</div></div>
+        <div class="info-item"><div class="val">~23 min</div><div class="lbl">Durée estimée</div></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btn-start" disabled onclick="startQuiz()">Commencer le quiz →</button>
+  </div>
+
+  <div id="screen-quiz" class="screen">
+    <div class="progress-row">
+      <span id="q-num">Question 1 / 46</span>
+      <span id="q-score">Score : 0</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="card">
+      <div class="timer-row"><div class="timer-circle" id="timer-circle">30</div></div>
+      <div class="theme-tag theme-A" id="q-theme"></div>
+      <div class="question" id="q-text"></div>
+      <div class="options" id="q-options"></div>
+      <div class="feedback" id="feedback">
+        <strong id="fb-title"></strong>
+        <span id="fb-text"></span>
+      </div>
+      <button class="btn btn-primary next-btn" id="next-btn"></button>
+    </div>
+  </div>
+
+  <div id="screen-results" class="screen">
+    <div class="card">
+      <div class="result-hero">
+        <div class="icon" id="res-icon"></div>
+        <h2>Quiz terminé !</h2>
+        <div class="score-display" id="res-score"></div>
+        <div style="font-size:14px;color:var(--gray-400);margin-bottom:0.75rem" id="res-pct"></div>
+        <div class="mention" id="res-mention"></div>
+      </div>
+      <div class="sending-msg" id="sending-msg"></div>
+      <div id="recap-title" style="font-size:13px;font-weight:600;color:var(--gray-600);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px;display:none">Détail par question</div>
+      <div class="recap-list" id="recap-list"></div>
+    </div>
+    <div class="card" id="erreurs-card" style="display:none; border-left: 4px solid var(--red);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--red);text-transform:uppercase;letter-spacing:0.05em;">Mes erreurs à retravailler</div>
+          <div style="font-size:12px;color:var(--gray-400);margin-top:2px" id="nb-erreurs"></div>
+        </div>
+        <button class="btn" onclick="telechargerPDF()" style="width:auto;padding:8px 16px;background:linear-gradient(135deg,#DC2626,#EA580C);color:#fff;font-size:13px;border-radius:99px;">⬇ Fiche révision</button>
+      </div>
+      <div id="erreurs-list"></div>
+    </div>
+    <button class="btn btn-outline" onclick="restart()">↺ Recommencer</button>
+  </div>
+</div>
+
+<script>
+const TIMER_DURATION = 30;
+const LETTERS = ['A','B','C','D'];
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzsF1Zwv7SURTY5-A519c6ZmLpufRqpV4Rm8dW02guBuN10zPMn7sU6v6edF0Y15AYC/exec";
+
+const questions = [
+
+  // ===== TENUE DE ROUTE =====
+  { theme:"Tenue de route", tc:"theme-A",
+    q:"Qu'est-ce qu'un véhicule sous-vireur ?",
+    opts:["L'angle de dérive arrière est supérieur à l'angle de dérive avant","L'angle de dérive avant est supérieur à l'angle de dérive arrière","Les quatre roues dérivent de façon identique","Le véhicule tourne trop vite autour de GZ"],
+    correct:1, expl:"Un véhicule est sous-vireur quand l'angle de dérive de l'essieu avant devient supérieur à celui de l'essieu arrière. La vitesse de lacet n'est pas suffisante : le véhicule ne suit pas la courbe désirée." },
+
+  { theme:"Tenue de route", tc:"theme-A",
+    q:"Qu'est-ce qu'un véhicule survireur ?",
+    opts:["L'angle de dérive avant est supérieur à l'angle de dérive arrière","Le véhicule ne tourne pas assez vite autour de GZ","L'angle de dérive arrière est supérieur à l'angle de dérive avant","Les deux essieux ont le même angle de dérive"],
+    correct:2, expl:"Un véhicule est survireur quand l'angle de dérive de l'essieu arrière devient supérieur à celui de l'essieu avant. La vitesse de lacet est trop importante : le véhicule tourne trop vite autour de GZ." },
+
+  { theme:"Tenue de route", tc:"theme-A",
+    q:"Quels sont les 4 angles caractéristiques définissant la géométrie des trains roulants ?",
+    opts:["Chasse, parallélisme, carrossage, angle inclus","Chasse, parallélisme, inclinaison des pivots, carrossage","Déport, chasse, carrossage, pincement","Axe pivot, chasse, convergence, angle inclus"],
+    correct:1, expl:"La géométrie des trains roulants est définie par : l'inclinaison des pivots, la chasse, le carrossage et le parallélisme. Ces angles sont fixés par le constructeur pour garantir tenue de route, stabilité, précision de direction et longévité des pneumatiques." },
+
+  // ===== PNEUMATIQUES =====
+  { theme:"Pneumatiques", tc:"theme-B",
+    q:"En combien de temps le pain de sculpture doit-il remplir sa tâche à 130 km/h ?",
+    opts:["1/10ème de seconde","2/100ème de seconde","1/2 seconde","5/100ème de seconde"],
+    correct:1, expl:"À 130 km/h, le pain de sculpture ne dispose que d'environ 2/100ème de seconde pour remplir sa tâche (évacuation de l'eau, adhérence). C'est pourquoi la liaison sol/véhicule est précaire." },
+
+  { theme:"Pneumatiques", tc:"theme-B",
+    q:"Quelle est la principale cause de la dérive du pneumatique ?",
+    opts:["Un surgonflage du pneu","La déformation des flancs du pneumatique sous les efforts du véhicule","Un carrossage incorrect","Un parallélisme incorrect"],
+    correct:1, expl:"La dérive est l'angle entre la trajectoire théorique et la trajectoire réelle de la roue. La dérive majeure provient de la déformation des flancs sous les efforts (virage, freinage, accélération)." },
+
+  { theme:"Pneumatiques", tc:"theme-B",
+    q:"En quelle année Michelin a-t-il lancé le pneumatique radial ?",
+    opts:["1920","1946","1960","1975"],
+    correct:1, expl:"Michelin lance le pneumatique radial en 1946. Il va provoquer l'extinction progressive du pneu diagonal grâce à ses avantages : flexions des flancs non transmises à la bande de roulement, meilleure adhérence, carcasse souple." },
+
+  { theme:"Pneumatiques", tc:"theme-B",
+    q:"Quelle est la différence principale entre un pneu radial et un pneu diagonal ?",
+    opts:["Le pneu radial est plus lourd","Le pneu diagonal a une carcasse souple, le radial une carcasse rigide","Le pneu radial a une carcasse souple ne transmettant pas les flexions des flancs à la bande de roulement","Le pneu diagonal est plus adhérent"],
+    correct:2, expl:"Le pneu radial a une carcasse souple : les flexions du flanc ne sont pas transmises à la bande de roulement. La surface de contact au sol est constante et importante. Le pneu diagonal a une carcasse rigide et transmet les flexions à la bande de roulement." },
+
+  { theme:"Pneumatiques", tc:"theme-B",
+    q:"Dans le marquage 195/65 R 15 91 H, que signifie '65' ?",
+    opts:["Le diamètre de la jante en cm","La largeur du pneu en mm","Le rapport hauteur/largeur en % (série 65)","La vitesse maximale"],
+    correct:2, expl:"Le '65' est le rapport hauteur/largeur en pourcentage : la hauteur du flanc représente 65% de la largeur (195 mm). La hauteur est donc de 0,65 × 195 = 126,75 mm." },
+
+  { theme:"Pneumatiques", tc:"theme-B",
+    q:"Que signifie TWI sur un pneumatique ?",
+    opts:["Traction Winter Index – indice de traction hivernale","Tread Wear Indicator – repère d'usure","Tire Width Index – indice de largeur","Tubeless Wheel Information"],
+    correct:1, expl:"TWI signifie 'Tread Wear Indicator' (repère d'usure). C'est un indicateur visuel sur le flanc du pneu qui montre la limite légale d'usure (1,6 mm). Quand la bande de roulement atteint le niveau des témoins, le pneu doit être remplacé." },
+
+  { theme:"Pneumatiques", tc:"theme-B",
+    q:"Quelle usure indique un parallélisme incorrect ?",
+    opts:["Usure du milieu de la bande de roulement","Usure des bords extérieurs","Usure croissante d'un bord à l'autre sans bavures","Usure croissante d'un bord à l'autre avec présence de bavures"],
+    correct:3, expl:"L'usure croissante d'un bord à l'autre AVEC présence de bavures est caractéristique d'un parallélisme incorrect. Sans bavures, c'est un problème de carrossage ou de suspension affaissée." },
+
+  { theme:"Pneumatiques", tc:"theme-B",
+    q:"Quelle est la cause d'une usure du milieu de la bande de roulement ?",
+    opts:["Sous-gonflage ou surcharge","Parallélisme incorrect","Surgonflage ou pneumatique surdimensionné par rapport à la jante","Carrossage excessif"],
+    correct:2, expl:"L'usure du milieu de la bande de roulement est provoquée par une trop forte tension sur les flancs, due à un surgonflage ou à un pneu surdimensionné par rapport à la jante." },
+
+  // ===== TMPS / SOUS-GONFLAGE =====
+  { theme:"Détection sous-gonflage (TPMS)", tc:"theme-C",
+    q:"Comment fonctionne la détection de sous-gonflage par valve instrumentée ?",
+    opts:["La valve mesure la température du pneu","La valve envoie la pression par signal HF à un récepteur qui alerte le conducteur","Le calculateur ABS détecte la différence de vitesse entre les roues","La valve mesure la déformation du flanc"],
+    correct:1, expl:"La valve est équipée d'un capteur de pression et d'un émetteur HF. Elle mesure et transmet la pression à un récepteur HF implanté dans le véhicule, qui compare les valeurs à des seuils mémorisés et informe le conducteur." },
+
+  { theme:"Détection sous-gonflage (TPMS)", tc:"theme-C",
+    q:"Quelle est la durée de vie approximative de la pile de la valve instrumentée ?",
+    opts:["2 à 3 ans","5 ans","10 ans","20 ans"],
+    correct:2, expl:"L'alimentation est assurée par une pile au lithium d'une durée de vie d'environ 10 ans, permettant un fonctionnement autonome sans entretien." },
+
+  { theme:"Détection sous-gonflage (TPMS)", tc:"theme-C",
+    q:"Que faut-il faire après tout remplacement ou rajout de valve instrumentée ?",
+    opts:["Rien de particulier","Remplacer également le pneu","Procéder à l'apprentissage du code dans le calculateur","Effectuer un parallélisme"],
+    correct:2, expl:"Tout remplacement ou rajout de valve nécessite l'apprentissage du code dans le calculateur. Sans cet apprentissage, le calculateur ne reconnaît pas la nouvelle valve et le système TPMS ne fonctionne pas." },
+
+  { theme:"Détection sous-gonflage (TPMS)", tc:"theme-C",
+    q:"À partir de quel point doit commencer le démontage du talon d'un pneu équipé d'une valve instrumentée ?",
+    opts:["Directement à la valve","15 cm environ après la valve","30 cm avant la valve","N'importe quel point du pneu"],
+    correct:1, expl:"Le démontage du talon extérieur doit commencer à 15 cm environ après la valve instrumentée, et s'assurer que le talon ne force pas sur le capteur lors du décollement." },
+
+  { theme:"Détection sous-gonflage (TPMS)", tc:"theme-C",
+    q:"Quelle technologie remplace aujourd'hui les valves instrumentées sur les véhicules récents ?",
+    opts:["Des capteurs radar sur les passages de roue","Une stratégie basée sur le différentiel de vitesse des roues via le calculateur ABS-ESP","Des capteurs de pression dans le sol","Des cameras de surveillance des pneus"],
+    correct:1, expl:"Aujourd'hui, le TPMS indirect utilise le calculateur ABS-ESP : par le différentiel de vitesse entre roue droite et gauche d'un même essieu, il détecte un sous-gonflage. Cela fiabilise la mesure (pas de pile, pas de risque de casse) et réduit les coûts." },
+
+  // ===== ARCHITECTURES =====
+  { theme:"Architectures des trains", tc:"theme-A",
+    q:"De quoi est composé le train avant Mac Pherson ?",
+    opts:["D'une jambe de force et d'une double triangulation","D'une jambe de force et d'une triangulation inférieure sommaire (barre antiroulis + tirant)","De deux triangles superposés","D'un essieu rigide et de ressorts à lames"],
+    correct:1, expl:"Le Mac Pherson est composé d'une jambe de force et d'une triangulation inférieure sommaire assurée par la barre antiroulis et un tirant. Exemples : PSA 205, Visa, Renault 14." },
+
+  { theme:"Architectures des trains", tc:"theme-A",
+    q:"Quelle est la différence entre le Mac Pherson et le Pseudo Mac Pherson ?",
+    opts:["Le Pseudo Mac Pherson n'a pas de jambe de force","Dans le Pseudo Mac Pherson, l'axe de pivot est confondu avec l'axe de la coulisse d'amortisseur","Dans le Pseudo Mac Pherson, la triangulation inférieure est assurée par un triangle (non par une barre antiroulis)","Le Pseudo Mac Pherson est réservé aux trains arrière"],
+    correct:2, expl:"Dans le Pseudo Mac Pherson, la triangulation inférieure est assurée par un triangle (plus rigide), l'axe de pivot n'est pas confondu avec l'axe de la coulisse. Exemples : BMW, PSA 106, C3, 206." },
+
+  { theme:"Architectures des trains", tc:"theme-A",
+    q:"Sur quel type de véhicule trouve-t-on encore l'essieu rigide ?",
+    opts:["Véhicules de sport","Véhicules citadins modernes","Poids lourds, utilitaires et certains tout-terrains","Véhicules électriques"],
+    correct:2, expl:"L'essieu rigide n'est actuellement conservé que sur les poids lourds, les utilitaires et certains tout-terrains. Les véhicules de tourisme utilisent des essieux semi-rigides ou des trains à roues indépendantes." },
+
+  { theme:"Architectures des trains", tc:"theme-A",
+    q:"Quel est l'avantage de l'essieu multi-bras arrière ?",
+    opts:["Il est moins coûteux qu'un essieu rigide","Il découpe les fonctions d'effort : les pièces travaillent soit en traction soit en compression, améliorant le guidage","Il ne nécessite aucun réglage","Il est plus simple à réparer"],
+    correct:1, expl:"L'essieu multi-bras découpe les fonctions d'effort des pièces (traction ou compression). La raideur des fixations est définie par les éléments. Le positionnement des bras permet souplesse lors des passages d'obstacle et augmentation de l'angle de pincement sous efforts transversaux." },
+
+  // ===== ANGLES DE GÉOMÉTRIE =====
+  { theme:"Géométrie – Chasse", tc:"theme-D",
+    q:"Comment définit-on l'angle de chasse ?",
+    opts:["Angle entre la verticale et le plan de roulement de la roue, vu de face","Angle entre la verticale et l'axe de pivotement de la roue, vu de profil","Distance entre le centre de contact pneu/sol et le prolongement de l'axe de pivot","Angle formé par le plan médian de la roue et l'axe de géométrie"],
+    correct:1, expl:"La chasse est l'inclinaison de l'axe de pivotement de la roue par rapport à la verticale, le véhicule étant vu de profil. Sur Mac Pherson, le pivot est incliné vers l'arrière et la chasse est toujours positive." },
+
+  { theme:"Géométrie – Chasse", tc:"theme-D",
+    q:"Quels sont les deux effets principaux de la chasse ?",
+    opts:["Réduire le déport au sol et améliorer la tenue en virage","Le rappel des roues en ligne droite après un braquage et la stabilité du véhicule","Réduire l'usure des pneus et améliorer le freinage","Faciliter le braquage et réduire le rayon de braquage"],
+    correct:1, expl:"La chasse permet : le rappel des roues en ligne droite après un braquage (car les roues tournent autour du point de direction, créant un couple de rappel) et la stabilité du véhicule." },
+
+  { theme:"Géométrie – Chasse", tc:"theme-D",
+    q:"Quelle est la conséquence d'une chasse trop faible ?",
+    opts:["Direction dure et rappel violent","Direction légère, flottement du véhicule et instabilité directionnelle","Usure importante des pneus","Tirage à l'accélération"],
+    correct:1, expl:"Une chasse trop faible provoque : direction légère, flottement du véhicule et instabilité directionnelle. Une chasse trop importante donne une direction dure et un rappel violent des roues en ligne droite." },
+
+  { theme:"Géométrie – Déport au sol", tc:"theme-D",
+    q:"Qu'est-ce que le déport au sol ?",
+    opts:["L'angle formé par l'axe de pivot et la verticale","La distance entre le centre de la surface de contact pneu/sol et le point du prolongement de l'axe de pivotement au sol","L'angle formé par le plan de la roue et la verticale","La distance entre les deux roues d'un même essieu"],
+    correct:1, expl:"Le déport au sol est la distance entre le centre de la surface de contact pneumatique/sol et le point du prolongement de l'axe de pivotement au sol. Un déport trop grand crée un porte-à-faux sur la fusée, entraînant fatigue et usure prématurée." },
+
+  { theme:"Géométrie – Déport au sol", tc:"theme-D",
+    q:"Quand le déport au sol est-il dit 'négatif' ?",
+    opts:["Quand le point de contact pneu/sol est à l'extérieur du prolongement de l'axe de pivot","Quand le point de contact pneu/sol est confondu avec le prolongement de l'axe de pivot","Quand le point de contact pneu/sol est à l'intérieur par rapport au prolongement de l'axe de pivot","Quand la roue est en carrossage négatif"],
+    correct:2, expl:"Le déport est négatif quand le point de contact pneu/sol se trouve à l'intérieur par rapport au prolongement de l'axe de pivotement de la roue. Il est positif quand il est à l'extérieur, et nul quand les deux coïncident." },
+
+  { theme:"Géométrie – Angle pivot", tc:"theme-D",
+    q:"Qu'est-ce que l'angle de pivot (inclinaison des pivots) ?",
+    opts:["L'inclinaison de l'axe de pivotement vu de profil","L'angle formé par la verticale et l'axe de pivot dans un plan transversal, le véhicule vu de face","L'angle formé par le plan de la roue et la verticale","L'angle entre l'axe de la fusée et l'horizontale"],
+    correct:1, expl:"L'angle de pivot (Pi) est l'angle formé par la verticale et l'axe de pivot, le véhicule étant vu de face. Il est obtenu par une inclinaison de l'axe de pivot dans un plan transversal. Il favorise le maintien des roues en ligne droite et compense le déport au sol." },
+
+  { theme:"Géométrie – Carrossage", tc:"theme-D",
+    q:"Comment est défini l'angle de carrossage ?",
+    opts:["Angle entre l'axe de pivot et la verticale, vu de face","Angle formé par la verticale et le plan de roulement de la roue, vu de face","Angle entre l'axe de la fusée et l'axe de pivot","Angle formé par le plan médian de la roue et l'axe de trajectoire"],
+    correct:1, expl:"L'angle de carrossage (CA) est l'angle formé par la verticale et le plan de roulement de la roue, le véhicule étant vu de face. On retrouve ce même angle entre l'horizontale et l'axe de la fusée." },
+
+  { theme:"Géométrie – Carrossage", tc:"theme-D",
+    q:"Quel est l'avantage du carrossage positif sur un véhicule de tourisme ?",
+    opts:["Améliore la tenue en virage","Permet la réduction du déport au sol, la fusée fatigue moins et pivote plus facilement","Augmente la voie du véhicule","Abaisse le centre de gravité"],
+    correct:1, expl:"Le carrossage positif permet la réduction du déport au sol, la fusée fatigue moins et pivote plus facilement. Les routes étant légèrement bombées, le carrossage positif permet aussi une meilleure longévité du pneumatique. C'est le réglage favorisé en tourisme." },
+
+  { theme:"Géométrie – Carrossage", tc:"theme-D",
+    q:"Quel est l'effet d'un carrossage négatif ?",
+    opts:["Améliore la stabilité en courbe (voie augmentée, centre de gravité abaissé)","Réduit l'usure des pneus sur routes bombées","Facilite le braquage","Augmente le déport au sol"],
+    correct:0, expl:"Sur des véhicules sportifs, le carrossage peut être négatif. Cela améliore la stabilité en courbe car la voie est augmentée et le centre de gravité est abaissé." },
+
+  { theme:"Géométrie – Angle inclus", tc:"theme-D",
+    q:"Comment calcule-t-on l'angle inclus (AI) ?",
+    opts:["AI = CA - PI","AI = PI × CA","AI = PI + CA","AI = chasse + carrossage"],
+    correct:2, expl:"L'angle inclus est la somme de l'angle de pivot (PI) et de l'angle de carrossage (CA) : AI = PI + CA. Il peut aussi s'exprimer comme l'angle entre l'axe de pivot et l'axe de fusée, auquel cas AI = PI + CA + 90°." },
+
+  { theme:"Géométrie – Angle inclus", tc:"theme-D",
+    q:"À quoi sert le contrôle de l'angle inclus ?",
+    opts:["Régler le parallélisme","Contrôler le bon état du moyeu : toute variation indique une déformation due à un choc","Mesurer l'angle de chasse","Vérifier le déport au sol"],
+    correct:1, expl:"L'angle inclus permet de contrôler le bon état du moyeu (porte-fusée). Toute variation de cet angle indique une déformation de la pièce mécanique due à un choc (coup de trottoir, accident…)." },
+
+  { theme:"Géométrie – Parallélisme", tc:"theme-D",
+    q:"Qu'est-ce que le parallélisme ?",
+    opts:["L'angle entre l'axe de pivot et la verticale","L'angle formé par le plan médian de la roue et l'axe de géométrie du véhicule","La distance entre les deux roues d'un même essieu","L'angle de braquage des roues en virage"],
+    correct:1, expl:"Le parallélisme est l'angle formé par le plan médian de la roue et l'axe de géométrie du véhicule. Son rôle est de compenser l'effet de poussée ou de traction des roues motrices pour que les roues soient parallèles en conditions dynamiques." },
+
+  { theme:"Géométrie – Parallélisme", tc:"theme-D",
+    q:"Quelle est la conséquence d'un parallélisme en pincement ?",
+    opts:["Usure du bord intérieur des deux pneus","Usure du bord extérieur des deux pneus","Usure du milieu des deux pneus","Tirage à l'accélération"],
+    correct:1, expl:"Un parallélisme en pincement (roues pincées vers l'avant) provoque l'usure du bord extérieur des deux pneus. Un parallélisme en ouverture provoque l'usure du bord intérieur des deux pneus." },
+
+  { theme:"Géométrie – Direction", tc:"theme-D",
+    q:"Qu'est-ce que l'épure de Jeantaud ?",
+    opts:["La méthode de mesure du parallélisme","L'orientation particulière des leviers de direction permettant à la roue intérieure de braquer plus que la roue extérieure pour éviter le ripage","Le calcul du déport au sol","La définition de l'axe de trajectoire"],
+    correct:1, expl:"L'épure de Jeantaud est l'orientation particulière des leviers de direction L1 et L2 qui permet, en virage, que la roue intérieure braque plus que la roue extérieure. Ainsi toutes les roues pivotent autour d'un même point D, évitant le ripage des pneus." },
+
+  { theme:"Géométrie – Axes", tc:"theme-D",
+    q:"Qu'est-ce que l'axe de trajectoire (axe de roulage) ?",
+    opts:["La droite joignant le centre des essieux avant et arrière","La bissectrice de l'angle de parallélisme total arrière","L'angle formé entre l'axe de symétrie et l'axe de trajectoire","La perpendiculaire à l'axe géométrique de l'essieu"],
+    correct:1, expl:"L'axe de trajectoire (ou axe de roulage) est la bissectrice de l'angle de parallélisme total arrière. C'est la direction réelle dans laquelle se déplace le véhicule. Il peut différer de l'axe de symétrie (axe de caisse)." },
+
+  { theme:"Géométrie – Axes", tc:"theme-D",
+    q:"Qu'est-ce que l'angle de poussée ?",
+    opts:["L'angle de décalage des roues sur un même essieu","L'angle formé entre l'axe de symétrie et l'axe de trajectoire","L'angle de braquage maximum","L'angle de chasse mesuré en dynamique"],
+    correct:1, expl:"L'angle de poussée (ou angle d'offset) est l'angle formé entre l'axe de symétrie (axe de caisse) et l'axe de trajectoire (axe de roulage). Un angle de poussée non nul signifie que le véhicule 'crabe'." },
+
+  // ===== DIAGNOSTIC GÉOMÉTRIE =====
+  { theme:"Diagnostic géométrie", tc:"theme-E",
+    q:"Quel défaut provoque un tirage du côté où l'angle est le plus faible au freinage ?",
+    opts:["Carrossage inégalement réparti","Parallélisme en pincement","Chasse inégalement répartie","Angles inclus inégaux"],
+    correct:2, expl:"Une chasse inégalement répartie provoque un tirage du côté où l'angle est le plus faible au freinage, et un tirage du côté où l'angle est le plus important à l'accélération." },
+
+  { theme:"Diagnostic géométrie", tc:"theme-E",
+    q:"Que faut-il toujours vérifier en premier avant d'émettre un diagnostic de géométrie ?",
+    opts:["Les amortisseurs","Les rotules","Les pneumatiques (même si leur déformation n'est pas visible)","Le serrage des vis de roues"],
+    correct:2, expl:"Avant d'émettre un diagnostic, il faut toujours incriminer les pneumatiques en premier, même si leur déformation n'est pas apparente visuellement. Un pneu déformé ou déséquilibré peut simuler un défaut de géométrie." },
+
+  // ===== SUSPENSION =====
+  { theme:"Suspension", tc:"theme-B",
+    q:"Quel est le rôle du système de suspension/amortissement ?",
+    opts:["Uniquement assurer le confort des passagers","Absorber et neutraliser les forces extérieures pour optimiser confort, sécurité de conduite et sécurité de fonctionnement","Uniquement maintenir le contact des roues avec la chaussée","Réduire la consommation de carburant"],
+    correct:1, expl:"Le système suspension/amortissement absorbe les forces, les neutralise et évite qu'elles se répercutent sur la carrosserie. Cela optimise : la sécurité de conduite (contact roues/chaussée), le confort de conduite (pas d'oscillations) et la sécurité de fonctionnement (protection de la carrosserie)." },
+
+  { theme:"Suspension", tc:"theme-B",
+    q:"À partir de quelle fréquence propre les oscillations sont-elles ressenties comme des secousses ?",
+    opts:["0,5 Hz","1 Hz","5 Hz","10 Hz"],
+    correct:2, expl:"Selon le cours, une fréquence propre inférieure à 1 Hz peut provoquer des nausées. Des fréquences supérieures à 1,5 Hz ont une incidence sur le confort de conduite. À partir de 5 Hz, elles sont ressenties comme des secousses." },
+
+  { theme:"Suspension", tc:"theme-B",
+    q:"Comment calcule-t-on la raideur d'un ressort (C) ?",
+    opts:["C = débattement / force","C [N/cm] = Force / débattement","C = masse × accélération","C = pression × surface"],
+    correct:1, expl:"La raideur d'un ressort se calcule : C [N/cm] = Force / débattement. Un ressort dur a une courbe caractéristique plus raide qu'un ressort souple. Si la raideur est constante sur toute la course, le ressort a une caractéristique linéaire." },
+
+  { theme:"Suspension", tc:"theme-B",
+    q:"Qu'est-ce qu'une masse non suspendue ?",
+    opts:["La carrosserie du véhicule","Les passagers et leurs bagages","Les roues, freins, arbres de transmission et roulements de roue","Les sièges et la sellerie"],
+    correct:2, expl:"Les masses non suspendues sont : les roues, les freins, les arbres de transmission et les roulements de roue. Pour améliorer le confort et la tenue de route, on cherche à les réduire (jantes alu, étriers alu, pneumatiques légers)." },
+
+  // ===== AMORTISSEURS =====
+  { theme:"Amortisseurs", tc:"theme-C",
+    q:"Quel est le rôle d'un amortisseur de vibrations ?",
+    opts:["Supporter le poids du véhicule","Absorber les vibrations en les convertissant en chaleur le plus rapidement possible","Guider la roue dans ses mouvements","Réduire le bruit de roulement"],
+    correct:1, expl:"L'amortisseur absorbe le plus rapidement possible les vibrations générées par la carrosserie et les roues en convertissant l'énergie cinétique en chaleur. Sans amortisseur, les oscillations deviendraient si importantes que les roues perdraient le contact avec la chaussée." },
+
+  { theme:"Amortisseurs", tc:"theme-C",
+    q:"Dans l'amortisseur monotube à air comprimé, quelle est la pression du coussin d'air ?",
+    opts:["1 à 5 bars","10 à 15 bars","25 à 30 bars","50 à 60 bars"],
+    correct:2, expl:"Dans l'amortisseur monotube, le gaz est soumis à une pression élevée d'environ 25 à 30 bars dans le coussin d'air. Ce coussin compense les variations de volume d'huile dues à la température et à la plongée de la tige de piston." },
+
+  { theme:"Amortisseurs", tc:"theme-C",
+    q:"Dans l'amortisseur bitube, qu'assure le clapet de fond lors de la compression ?",
+    opts:["Il empêche le retour d'huile","Il assure principalement l'amortissement lors de la compression, le clapet de piston assurant seul l'amortissement à la détente","Il régule la pression du coussin d'air","Il lubrifi le piston"],
+    correct:1, expl:"Lors de la compression, l'amortissement est déterminé par le clapet de fond et partiellement par la résistance du piston. Lors de la détente, le clapet du piston assure à lui seul l'amortissement, opposant une résistance définie au flux d'huile." },
+
+  { theme:"Amortisseurs", tc:"theme-C",
+    q:"Qu'est-ce que le degré d'amortissement ?",
+    opts:["La pression de gaz dans l'amortisseur","La vitesse à laquelle les oscillations sont neutralisées, dépendant de la force d'amortissement et des masses suspendues","Le rapport entre la course de compression et la course de détente","La raideur du ressort associé à l'amortisseur"],
+    correct:1, expl:"Le degré d'amortissement indique la vitesse à laquelle les oscillations sont neutralisées. Il dépend de la force d'amortissement de l'amortisseur ET des masses suspendues. Une masse suspendue plus lourde réduit le degré d'amortissement (oscillations neutralisées plus lentement)." },
+
+  // ===== SYSTÈME 4CL VAG =====
+  { theme:"Système 4CL VAG", tc:"theme-E",
+    q:"Que signifie 4CL dans le système de suspension pneumatique VAG ?",
+    opts:["4 Cylindres Légers","4 Corner Leveling – suspension pneumatique à régulation continue sur les 4 coins","4 Clapets de régulation","4 Correcteurs de Liaison"],
+    correct:1, expl:"4CL signifie 4-Corner Leveling (4 coins). C'est un système de suspension pneumatique autonome à régulation continue (CDC - Continuous Damping Control) qui maintient le véhicule à un niveau constant par rapport à la chaussée, indépendamment de la charge." },
+
+  { theme:"Système 4CL VAG", tc:"theme-E",
+    q:"Quelle est la capacité de l'accumulateur de pression du système 4CL VAG ?",
+    opts:["1 litre à 30 bars","5 litres à 16 bars","10 litres à 8 bars","2 litres à 25 bars"],
+    correct:1, expl:"L'accumulateur de pression est réalisé en aluminium et a une capacité de 5 litres. La pression de service maximale est de 16 bars. Il permet de soulever rapidement le véhicule tout en limitant le niveau sonore (le compresseur n'a pas besoin de fonctionner à chaque correction)." },
+
+  { theme:"Système 4CL VAG", tc:"theme-E",
+    q:"Quel type de compresseur équipe le groupe d'alimentation pneumatique du système 4CL ?",
+    opts:["Compresseur à vis","Compresseur à palettes","Compresseur à piston alternatif mono-étagé avec dessiccateur intégré","Compresseur centrifuge"],
+    correct:2, expl:"La production d'air comprimé s'effectue au moyen d'un compresseur à piston alternatif mono-étagé avec dessiccateur intégré. Il est conçu comme compresseur de marche à vide pour éviter l'encrassement des soufflets." },
+
+  { theme:"Système 4CL VAG", tc:"theme-E",
+    q:"Pourquoi le dessiccateur est-il indispensable dans le système 4CL ?",
+    opts:["Pour filtrer les particules de poussière","Pour déshumidifier l'air et éviter la corrosion et le gel dus à l'eau de condensation","Pour réduire la pression avant les soufflets","Pour mesurer la température de l'air"],
+    correct:1, expl:"L'air dans le système pneumatique doit être déshumidifié pour éviter la corrosion et le gel dus à l'eau de condensation. Le dessiccateur (granulat de silicate) fonctionne selon un procédé régénératif et est exempt d'entretien." },
+
+  { theme:"Système 4CL VAG", tc:"theme-E",
+    q:"Quelle est la pression résiduelle minimale maintenue par le clapet de décharge pneumatique dans les soufflets ?",
+    opts:["0,5 bar","1 bar","3,5 bars","10 bars"],
+    correct:2, expl:"Le clapet de décharge pneumatique maintient une pression résiduelle minimale supérieure à 3,5 bars dans les soufflets. Cette pression minimale est indispensable pour éviter tout endommagement des ressorts pneumatiques (soufflets)." },
+
+  { theme:"Système 4CL VAG", tc:"theme-E",
+    q:"Quel est le principe de fonctionnement de la vanne de réglage d'amortissement CDC ?",
+    opts:["Elle modifie la pression d'air dans le soufflet","En modifiant l'alimentation de la bobine électromagnétique, elle adapte en quelques ms le flux d'huile traversant le piston, modifiant la force d'amortissement","Elle court-circuite l'amortisseur","Elle change la raideur du ressort pneumatique"],
+    correct:1, expl:"La vanne CDC est intégrée dans le piston de l'amortisseur bitube. En modifiant l'alimentation de la bobine électromagnétique, elle adapte en quelques millisecondes le flux d'huile traversant la vanne du piston, modifiant ainsi la force d'amortissement." },
+
+  // ===== CAPTEURS D'ASSIETTE =====
+  { theme:"Capteurs d'assiette", tc:"theme-C",
+    q:"Sur quel principe fonctionnent les capteurs d'assiette (transmetteurs d'assiette) ?",
+    opts:["Principe capacitif","Principe piézoélectrique","Principe inductif (induction)","Principe effet Hall"],
+    correct:2, expl:"Les transmetteurs d'assiette sont des capteurs d'angle de rotation qui fonctionnent selon le principe de l'induction. La bobine d'excitation génère un champ électromagnétique qui induit des tensions dans les bobines réceptrices selon la position angulaire du rotor." },
+
+  { theme:"Capteurs d'assiette", tc:"theme-C",
+    q:"Quel type de signal délivre le capteur d'assiette ?",
+    opts:["Signal analogique 0-5V","Signal PWM (modulation d'impulsions en largeur) proportionnel à l'angle","Signal CAN","Signal de fréquence variable"],
+    correct:1, expl:"La sortie du signal délivre un signal PWM (à modulation d'impulsions en largeur) proportionnel à l'angle pour la correction d'assiette. Ce signal est envoyé au calculateur du correcteur d'assiette pour traitement." },
+
+  { theme:"Capteurs d'assiette", tc:"theme-C",
+    q:"Sur quel principe fonctionnent les transmetteurs d'accélération de carrosserie ?",
+    opts:["Principe inductif","Principe piézoélectrique résistif","Principe de mesure capacitif","Principe magnétorésistif"],
+    correct:2, expl:"Les transmetteurs d'accélération fonctionnent selon le principe de mesure capacitif. Une masse m sur palier souple fonctionne comme électrode centrale entre deux condensateurs C1 et C2. Sous accélération, l'écartement des lames varie, modifiant les capacités et donc la tension de sortie." },
+
+  { theme:"Capteurs d'assiette", tc:"theme-C",
+    q:"Quelle est la plage de mesure du transmetteur d'accélération de roue dans le système 4CL VAG ?",
+    opts:["± 1,3 g","± 13 g","± 50 g","± 5 g"],
+    correct:1, expl:"Les transmetteurs d'accélération de roue ont une plage de mesure de ± 13 g, alors que les transmetteurs d'accélération de carrosserie ont une plage de ± 1,3 g. La différence de sensibilité reflète les amplitudes très différentes des deux types de mouvements." },
+
+  // ===== CALCUL RESSORT PNEUMATIQUE =====
+  { theme:"Ressort pneumatique", tc:"theme-B",
+    q:"Quelle formule permet de calculer la force portante d'un ressort pneumatique ?",
+    opts:["F = P / S","F = S × P","F = S + P","F = P² × S"],
+    correct:1, expl:"La force portante d'un ressort pneumatique est : F (N) = S (m²) × P (Pascal). La surface S est la surface circulaire effective du soufflet, et P est la surpression agissant dans le ressort." },
+
+  { theme:"Ressort pneumatique", tc:"theme-B",
+    q:"Un ressort pneumatique a un diamètre de 4 cm et une pression de 6 bars. Quelle est sa force portante ?",
+    opts:["400 N","753 N","1200 N","1885 N"],
+    correct:1, expl:"S = π × (0,04/2)² = π × 0,0004 = 0,001257 m². F = 0,001257 × 600 000 Pa ≈ 753 N. (6 bars = 600 000 Pascal)" }
+
+];
+
+let current = 0, score = 0, answered = false, userAnswers = [];
+let shuffled = [], timerInterval = null, timeLeft = TIMER_DURATION;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function checkStart() {
+  const prenom = document.getElementById('prenom').value.trim();
+  const mdp = document.getElementById('mdp').value;
+  const err = document.getElementById('mdp-error');
+  if (mdp.length > 0 && mdp !== 'BTS1MVVP') { err.style.display = 'block'; } else { err.style.display = 'none'; }
+  document.getElementById('btn-start').disabled = prenom.length < 2 || mdp !== 'BTS1MVVP';
+}
+
+function startQuiz() {
+  shuffled = shuffle(questions);
+  current = 0; score = 0; userAnswers = [];
+  show('screen-quiz');
+  renderQ();
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = TIMER_DURATION;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) { clearInterval(timerInterval); if (!answered) timeUp(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timer-circle');
+  el.textContent = timeLeft;
+  el.className = 'timer-circle';
+  if (timeLeft <= 5) el.classList.add('danger');
+  else if (timeLeft <= 10) el.classList.add('warning');
+}
+
+function timeUp() {
+  answered = true;
+  const q = shuffled[current];
+  userAnswers.push({ theme: q.theme, correct: false, q: q.q });
+  document.querySelectorAll('.opt').forEach((b, i) => { b.disabled = true; if (i === q.correct) b.classList.add('correct'); });
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'block'; fb.className = 'feedback wrong';
+  document.getElementById('fb-title').textContent = '⏱ Temps écoulé !';
+  document.getElementById('fb-text').textContent = q.expl;
+  const nb = document.getElementById('next-btn');
+  nb.style.display = 'block';
+  nb.textContent = current < shuffled.length-1 ? 'Question suivante →' : 'Voir mon résultat';
+  nb.onclick = () => { current++; current < shuffled.length ? renderQ() : showResults(); };
+}
+
+function renderQ() {
+  const q = shuffled[current];
+  answered = false;
+  document.getElementById('q-num').textContent = `Question ${current+1} / ${shuffled.length}`;
+  document.getElementById('q-score').textContent = `Score : ${score}`;
+  document.getElementById('progress-fill').style.width = `${(current/shuffled.length)*100}%`;
+  const themeEl = document.getElementById('q-theme');
+  themeEl.textContent = q.theme;
+  themeEl.className = 'theme-tag ' + q.tc;
+  document.getElementById('q-text').textContent = q.q;
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'none'; fb.className = 'feedback';
+  document.getElementById('next-btn').style.display = 'none';
+  const opts = document.getElementById('q-options');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => answer(i);
+    opts.appendChild(btn);
+  });
+  startTimer();
+}
+
+function answer(idx) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+  const q = shuffled[current];
+  const ok = idx === q.correct;
+  if (ok) score++;
+  userAnswers.push({ theme: q.theme, correct: ok, q: q.q });
+  document.querySelectorAll('.opt').forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.correct) b.classList.add('correct');
+    else if (i === idx && !ok) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'block';
+  fb.className = 'feedback ' + (ok ? 'correct' : 'wrong');
+  document.getElementById('fb-title').textContent = ok ? '✓ Bonne réponse !' : '✗ Pas tout à fait…';
+  document.getElementById('fb-text').textContent = q.expl;
+  const nb = document.getElementById('next-btn');
+  nb.style.display = 'block';
+  nb.textContent = current < shuffled.length-1 ? 'Question suivante →' : 'Voir mon résultat';
+  nb.onclick = () => { current++; current < shuffled.length ? renderQ() : showResults(); };
+}
+
+function showResults() {
+  clearInterval(timerInterval);
+  show('screen-results');
+  const pct = Math.round((score/shuffled.length)*100);
+  document.getElementById('res-score').textContent = `${score} / ${shuffled.length}`;
+  document.getElementById('res-pct').textContent = `soit ${pct}% de bonnes réponses`;
+  let icon, mention, cls;
+  if (pct >= 80) { icon='🏆'; mention='Excellent – Maîtrise acquise'; cls='excellent'; }
+  else if (pct >= 60) { icon='👍'; mention='Bien – Quelques points à revoir'; cls='bien'; }
+  else if (pct >= 40) { icon='📖'; mention='Passable – Revoir le cours'; cls='passable'; }
+  else { icon='⚠️'; mention='Insuffisant – Cours à relire attentivement'; cls='insuffisant'; }
+  document.getElementById('res-icon').textContent = icon;
+  const m = document.getElementById('res-mention');
+  m.textContent = mention; m.className = `mention ${cls}`;
+  document.getElementById('sending-msg').textContent = '';
+  sendToSheets(pct);
+
+  const recap = document.getElementById('recap-list');
+  recap.innerHTML = '';
+  document.getElementById('recap-title').style.display = 'block';
+  userAnswers.forEach((a, i) => {
+    const el = document.createElement('div');
+    el.className = 'recap-item';
+    el.innerHTML = `<span class="dot ${a.correct?'ok':'ko'}"></span><span><strong>Q${i+1}</strong> — ${a.theme} : ${a.correct ? 'Correct ✓' : 'Incorrect ✗'}</span>`;
+    recap.appendChild(el);
+  });
+
+  const erreurs = userAnswers.filter(a => !a.correct);
+  if (erreurs.length > 0) {
+    document.getElementById('erreurs-card').style.display = 'block';
+    document.getElementById('nb-erreurs').textContent = `${erreurs.length} erreur${erreurs.length>1?'s':''} sur ${shuffled.length} questions`;
+    const errList = document.getElementById('erreurs-list');
+    errList.innerHTML = '';
+    userAnswers.forEach((a, i) => {
+      if (a.correct) return;
+      const q = shuffled[i];
+      const div = document.createElement('div');
+      div.className = 'erreur-item';
+      div.innerHTML = `
+        <div class="erreur-theme">${q.theme}</div>
+        <div class="erreur-q">Q${i+1}. ${q.q}</div>
+        <div class="erreur-bonne">✓ Bonne réponse : ${q.opts[q.correct]}</div>
+        <div class="erreur-expl">💡 ${q.expl}</div>`;
+      errList.appendChild(div);
+    });
+  }
+}
+
+function sendToSheets(pct) {
+  const prenom = document.getElementById('prenom').value.trim();
+  const now = new Date().toLocaleString('fr-FR');
+  const detail = userAnswers.map((a,i) => `Q${i+1}:${a.correct?'✓':'✗'}`).join(' | ');
+  const payload = { quiz: "Liaison au Sol", prenom, date: now, score: `${score}/${shuffled.length}`, pourcentage: `${pct}%`, detail };
+  document.getElementById('sending-msg').textContent = '⏳ Envoi des résultats en cours…';
+  fetch(APPS_SCRIPT_URL, {
+    method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(() => {
+    document.getElementById('sending-msg').textContent = '✅ Résultats envoyés à votre formateur.';
+  }).catch(() => {
+    document.getElementById('sending-msg').textContent = '❌ Erreur d\'envoi — vérifiez la connexion.';
+  });
+}
+
+function telechargerPDF() {
+  const prenom = document.getElementById('prenom').value.trim();
+  const pct = Math.round((score/shuffled.length)*100);
+  const date = new Date().toLocaleDateString('fr-FR');
+  let html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <style>body{font-family:Arial,sans-serif;max-width:700px;margin:40px auto;color:#1E293B}h1{color:#2563EB;font-size:22px;margin-bottom:4px}.meta{font-size:13px;color:#94A3B8;margin-bottom:24px}.score-box{background:#EFF6FF;border:2px solid #BFDBFE;border-radius:10px;padding:16px 20px;margin-bottom:28px;display:flex;align-items:center;gap:20px}.score-num{font-size:36px;font-weight:700;color:#2563EB}.score-label{font-size:14px;color:#475569}h2{color:#DC2626;font-size:16px;border-bottom:2px solid #FECACA;padding-bottom:6px;margin-bottom:16px}.erreur{border:1.5px solid #FECACA;border-radius:8px;padding:14px 16px;margin-bottom:14px;background:#FEF2F2}.theme{font-size:11px;font-weight:700;color:#DC2626;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}.question{font-size:14px;font-weight:700;color:#0F172A;margin-bottom:8px}.bonne{font-size:13px;color:#16A34A;font-weight:700;margin-bottom:6px}.expl{font-size:13px;color:#475569;border-top:1px solid #FECACA;padding-top:8px;line-height:1.6}.footer{margin-top:30px;font-size:11px;color:#94A3B8;text-align:center}</style></head><body>
+  <h1>Fiche de révision – Liaison au Sol</h1>
+  <div class="meta">BTS MVVP · ${prenom} · ${date}</div>
+  <div class="score-box"><div class="score-num">${score}/${shuffled.length}</div><div class="score-label">Score final<br><strong>${pct}%</strong> de bonnes réponses</div></div>
+  <h2>Mes erreurs à retravailler</h2>`;
+  userAnswers.forEach((a, i) => {
+    if (a.correct) return;
+    const q = shuffled[i];
+    html += `<div class="erreur"><div class="theme">${q.theme}</div><div class="question">Q${i+1}. ${q.q}</div><div class="bonne">✓ Bonne réponse : ${q.opts[q.correct]}</div><div class="expl">💡 ${q.expl}</div></div>`;
+  });
+  html += `<div class="footer">BTS MVVP – Quiz formatif Liaison au Sol – 46 questions</div></body></html>`;
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `fiche_revision_${prenom.replace(/ /g,'_')}_liaison_sol.html`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function restart() {
+  document.getElementById('prenom').value = '';
+  document.getElementById('mdp').value = '';
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('erreurs-card').style.display = 'none';
+  show('screen-accueil');
+}
+</script>
+</body>
+</html>
